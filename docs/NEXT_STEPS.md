@@ -42,15 +42,21 @@ cd C:\Projects\warehouse
 cd C:\Projects\warehouse
 
 # Exports (flow=2)
-.\.venv\Scripts\python -m pipelines.cli comtrade-trade --year 2022 --reporter 840 --partner 0 --flow 2 --commodity TOTAL
+.\.venv\Scripts\python -m pipelines.cli comtrade-trade --year 2022 --reporter 842 --partner 0 --flow 2 --commodity TOTAL
 
 # Imports (flow=1)
-.\.venv\Scripts\python -m pipelines.cli comtrade-trade --year 2022 --reporter 840 --partner 0 --flow 1 --commodity TOTAL
+.\.venv\Scripts\python -m pipelines.cli comtrade-trade --year 2022 --reporter 842 --partner 0 --flow 1 --commodity TOTAL
 ```
+
+Notes:
+
+- `--reporter` / `--partner` use **M49 numeric codes** in the current UN Comtrade v1 API (e.g. USA = `842`).
 
 If the Comtrade endpoint ever changes, override it in `config/env.local`:
 
 - `COMTRADE_BASE_URL=...`
+
+Note: the project default was updated because the old `comtradeapi.worldbank.org` hostname no longer resolves.
 
 ### 3) Rebuild marts + tests
 
@@ -75,5 +81,25 @@ $env:DBT_PROFILES_DIR = (Resolve-Path .).Path
 - Commodity: start with `TOTAL` (then HS2 later)
 - Reporters: G7 + 2–4 emerging markets
 - Years: 2000–latest
+
+### Batch load example (G7, world partner, TOTAL)
+
+M49 reporter codes:
+
+- USA: `842`
+- Canada: `124`
+- UK: `826`
+- France: `250`
+- Germany: `276`
+- Italy: `380`
+- Japan: `392`
+
+```powershell
+cd C:\Projects\warehouse
+.\.venv\Scripts\python -m pipelines.cli comtrade-batch --reporters 842,124,826,250,276,380,392 --start-year 2000 --end-year 2023 --partner 0 --commodity TOTAL --flows both --sleep-seconds 2.5 --continue-on-error
+```
+
+If you get HTTP 429 (rate limit), re-run starting from the year where it failed and increase `--sleep-seconds`
+(e.g. `4.0` or `6.0`). The loader uses upserts, so it’s safe to restart.
 
 

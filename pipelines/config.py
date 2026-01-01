@@ -79,8 +79,8 @@ def get_settings() -> Settings:
         minio_bucket=os.getenv("MINIO_BUCKET", "bronze"),
         minio_region=os.getenv("MINIO_REGION", "us-east-1"),
         comtrade_api_key=os.getenv("COMTRADE_API_KEY") or None,
-        # Old-but-common endpoint (works for portfolio; override if needed)
-        comtrade_base_url=os.getenv("COMTRADE_BASE_URL", "https://comtradeapi.worldbank.org/v1/get"),
+        # UN Comtrade endpoint (override if the API changes or you need a different host)
+        comtrade_base_url=os.getenv("COMTRADE_BASE_URL", "https://comtradeapi.un.org/data/v1/get"),
     )
 
 

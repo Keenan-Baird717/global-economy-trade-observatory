@@ -102,5 +102,16 @@ dbt build
 
 - Bronze payloads are stored under `data/bronze/...` (and optionally mirrored to MinIO).
 - API keys/secrets should live in `config/env.local` (never commit).
+- Comtrade connectivity is environment-dependent; if the API host changes, set `COMTRADE_BASE_URL` in `config/env.local`.
+
+## Comtrade (batch load)
+
+Comtrade uses **M49 numeric codes** for reporters/partners in the current UN Comtrade v1 API (e.g. USA=`842`).
+
+Example: batch load G7 trade totals (imports+exports vs world) for 2000–2023:
+
+```powershell
+python -m pipelines.cli comtrade-batch --reporters 842,124,826,250,276,380,392 --start-year 2000 --end-year 2023 --partner 0 --commodity TOTAL --flows both --sleep-seconds 1.0
+```
 
 
