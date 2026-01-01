@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: dim_country
+    columns:
+      - name: iso3_code
+        tests: [not_null, unique]
+
+  - name: dim_indicator
+    columns:
+      - name: indicator_code
+        tests: [not_null, unique]
+
+  - name: dim_date
+    columns:
+      - name: year
+        tests: [not_null, unique]
+
+  - name: fact_worldbank_indicator
+    columns:
+      - name: iso3_code
+        tests: [not_null]
+      - name: indicator_code
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+    tests:
+      - unique:
+          column_name: "(iso3_code || '-' || indicator_code || '-' || year)"
+
+  - name: fact_comtrade_trade
+    columns:
+      - name: reporter_iso3
+        tests: [not_null]
+      - name: partner_iso3
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+      - name: flow
+        tests: [not_null]
+      - name: commodity_code
+        tests: [not_null]
+    tests:
+      - unique:
+          column_name: "(reporter_iso3 || '-' || partner_iso3 || '-' || year || '-' || flow || '-' || commodity_code)"
+
+
